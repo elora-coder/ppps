@@ -1,0 +1,30 @@
+classDiagram
+    class Equipment {
+        +serial: str
+        +name: str
+        +value: Decimal
+        +deposit() Decimal
+    }
+    class Client {
+        +name: str
+        +phone: str
+    }
+    class Rental {
+        +issued_at: datetime
+        +deposit: Decimal
+        +returned_at: datetime
+        +is_active() bool
+        +close(at: datetime) Decimal
+    }
+    class RentalDesk {
+        +rentals: list~Rental~
+        +issue(equipment, client, at) Rental
+        +accept_return(equipment, at) Decimal
+        +active_rentals() list~Rental~
+    }
+    RentalDesk "1" *-- "0..*" Rental : rentals
+    Rental "0..*" --> "1" Equipment : equipment
+    Rental "0..*" --> "1" Client : client
+    RentalDesk ..> Equipment : параметр
+    RentalDesk ..> Client : параметр
+    note for Rental "Одна одиниця обладнання має не більше однієї активної оренди"
