@@ -89,6 +89,11 @@ classDiagram
 
 ```text
 medical-equipment-rental/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── .dockerignore
+├── Dockerfile
 ├── README.md
 ├── main.py
 ├── pytest.ini
@@ -145,3 +150,23 @@ pytest
 | `test_boundary_return_exactly_at_issue_time_is_allowed` | Межа: повернення рівно в момент видачі |
 
 Тести викликають класи модуля напряму, без `main.py`.
+
+## CI
+
+Конвеєр описано в `.github/workflows/ci.yml` (GitHub Actions). Він запускається
+на кожен push у `main` і на кожен pull request у `main`.
+
+| Стадія | Що робить |
+|--------|-----------|
+| `test` | ставить залежності з `requirements-dev.txt` і запускає `pytest` |
+| `build` | збирає Docker-образ із `Dockerfile` і запускає його один раз; виконується лише після успішної стадії `test` |
+
+Локальна перевірка образу:
+
+```bash
+docker build -t clinic-rental .
+docker run --rm clinic-rental
+```
+
+Вивід `docker run` збігається з виводом `python main.py`. Тести та файли
+розробки в образ не потрапляють (див. `.dockerignore`).
